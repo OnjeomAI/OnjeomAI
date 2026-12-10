@@ -1,4 +1,5 @@
 from app.core.model import model_manager
+from app.korean_qa.services.keyword_match import content_lemmas, keyword_in_answer
 
 # 유형별 키워드 점수 반영 비중 (나머지는 LLM 점수)
 KEYWORD_WEIGHTS: dict[str, float] = {
@@ -42,8 +43,9 @@ class GradingService:
         earned_weight = 0
         found, missing = [], []
 
+        answer_lemmas = content_lemmas(student_answer)
         for kw in keywords:
-            if kw["keyword"] in student_answer:
+            if keyword_in_answer(kw["keyword"], student_answer, answer_lemmas):
                 earned_weight += kw["weight"]
                 found.append(kw["keyword"])
             else:
